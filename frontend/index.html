@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' http://localhost:5000 https://localhost:5000 http://127.0.0.1:5000 https://127.0.0.1:5000; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:;">
+    <title>Elder Health Monitoring System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <main id="auth-view" class="view-active auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h2>Elder Health System</h2>
+                    <p id="auth-subtitle">Login to continue or create a CareManager account.</p>
+                </div>
+
+                <form id="login-form" class="auth-form">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="login-email" required placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="login-password" required placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Login</button>
+                    <p class="auth-switch">Need a CareManager account? <a href="#" id="show-register">Register</a></p>
+                </form>
+
+                <form id="register-form" class="auth-form hidden">
+                    <div class="form-group">
+                        <label>CareManager Name</label>
+                        <input type="text" id="register-name" required placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="register-email" required placeholder="caremanager@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="register-password" required placeholder="Create a password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Create CareManager Account</button>
+                    <p class="auth-switch">Already have an account? <a href="#" id="show-login">Login</a></p>
+                </form>
+
+                <div class="info-box">
+                    Parent and Child accounts are created and assigned by the CareManager dashboard.
+                </div>
+                <div id="auth-error" class="error-message hidden"></div>
+            </div>
+        </main>
+
+        <main id="dashboard-view" class="hidden">
+            <div class="dashboard-layout">
+                <aside class="sidebar">
+                    <div class="sidebar-brand">
+                        <div class="nav-brand">Elder Health System</div>
+                        <div id="dashboard-subtitle" class="nav-subtitle">Live health monitoring</div>
+                    </div>
+
+                    <div class="sidebar-user">
+                        <span class="live-indicator disconnected" id="live-indicator">Offline</span>
+                        <span class="badge role-badge" id="user-role-badge">Role</span>
+                    </div>
+
+                    <nav class="sidebar-nav" id="dashboard-nav">
+                        <button type="button" class="nav-link active" data-page="overview-page">Overview</button>
+                        <button type="button" class="nav-link hidden" data-page="analysis-page" id="nav-analysis">Analysis</button>
+                        <button type="button" class="nav-link hidden" data-page="management-page" id="nav-management">Management</button>
+                        <button type="button" class="nav-link hidden" data-page="profile-page" id="nav-profile">Profile</button>
+                        <button type="button" class="nav-link" data-page="history-page">Health History</button>
+                        <button type="button" class="nav-link" data-page="alerts-page">Alerts</button>
+                    </nav>
+
+                    <button id="logout-btn" class="btn btn-outline btn-sm sidebar-logout">Logout</button>
+                </aside>
+
+                <div class="dashboard-content">
+                    <header class="content-header">
+                        <h2 id="page-title">Overview</h2>
+                        <p id="page-description">A quick snapshot of current health monitoring activity.</p>
+                    </header>
+
+                    <section class="dashboard-page active" id="overview-page">
+                        <section class="summary-grid">
+                            <div class="card summary-card">
+                                <span class="summary-label" id="summary-label-total">Total Records</span>
+                                <strong id="summary-total-records">0</strong>
+                            </div>
+                            <div class="card summary-card">
+                                <span class="summary-label" id="summary-label-alerts">Active Alerts</span>
+                                <strong id="summary-active-alerts">0</strong>
+                            </div>
+                            <div class="card summary-card">
+                                <span class="summary-label" id="summary-label-emergencies">Open Emergencies</span>
+                                <strong id="summary-open-emergencies">0</strong>
+                            </div>
+                            <div class="card summary-card">
+                                <span class="summary-label" id="summary-label-latest">Latest Child</span>
+                                <strong id="summary-latest-patient">No data</strong>
+                            </div>
+                        </section>
+
+                        <section id="caremanager-dashboard" class="role-dashboard hidden">
+                            <section class="panel-grid">
+                                <div class="card">
+                                    <div class="card-header-flex">
+                                        <h3>All Parents</h3>
+                                        <button id="refresh-parents-btn" class="btn btn-outline btn-sm">Refresh</button>
+                                    </div>
+                                    <div id="refresh-parents-status" class="status-message"></div>
+                                    <div class="table-responsive">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Parent ID</th>
+                                                    <th>Name</th>
+                                                    <th>Email</th>
+                                                    <th>Assigned Child</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="overview-parents-table-body">
+                                                <tr><td colspan="4" class="empty-state">No parent accounts yet.</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-header-flex">
+                                        <h3>All Children</h3>
+                                        <button id="refresh-children-btn" class="btn btn-outline btn-sm">Refresh</button>
+                                    </div>
+                                    <div id="refresh-children-status" class="status-message"></div>
+                                    <div class="table-responsive">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Child ID</th>
+                                                    <th>Name</th>
+                                                    <th>Assigned Parent</th>
+                                                    <th>Latest Vitals</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="overview-children-table-body">
+                                                <tr><td colspan="5" class="empty-state">No child accounts yet.</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </section>
+                        </section>
+
+                        <section id="parent-dashboard" class="role-dashboard hidden">
+                            <div class="panel-grid">
+                                <div class="card emergency-card">
+                                    <div class="card-header-flex">
+                                        <h3>Emergency Action</h3>
+                                    </div>
+                                    <p>Notify the CareManager immediately for your assigned child.</p>
+                                    <button id="emergency-btn" class="btn btn-danger btn-block">EMERGENCY</button>
+                                    <div id="parent-emergency-status" class="status-message"></div>
+                                </div>
+                            </div>
+
+                            <div class="panel-grid">
+                                <div class="card">
+                                    <h3>Assigned Child</h3>
+                                    <div id="parent-child-profile" class="profile-card"></div>
+                                </div>
+                                <div class="card">
+                                    <h3>Care Guidance</h3>
+                                    <div class="profile-card">
+                                        <div class="profile-row"><span>Best Practice</span><strong>Review alerts daily</strong></div>
+                                        <div class="profile-row"><span>Response</span><strong>Use Emergency for urgent help</strong></div>
+                                        <div class="profile-row"><span>History</span><strong>Open Health History for recent vitals</strong></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section id="child-dashboard" class="role-dashboard hidden">
+                            <div class="panel-grid">
+                                <div class="card">
+                                    <h3>Support</h3>
+                                    <div class="profile-card">
+                                        <div class="profile-row"><span>Health Records</span><strong>Available in History</strong></div>
+                                        <div class="profile-row"><span>Alerts</span><strong>Check Alerts page anytime</strong></div>
+                                        <div class="profile-row"><span>Monitoring</span><strong>Live status shown in sidebar</strong></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="panel-grid">
+                                <div class="card">
+                                    <h3>Your Profile</h3>
+                                    <div id="child-profile" class="profile-card"></div>
+                                </div>
+                                <div class="card">
+                                    <h3>Health Guidance</h3>
+                                    <div class="profile-card">
+                                        <div class="profile-row"><span>Heart Rate</span><strong>Keep monitoring regularly</strong></div>
+                                        <div class="profile-row"><span>Oxygen</span><strong>Watch for low readings</strong></div>
+                                        <div class="profile-row"><span>Blood Pressure</span><strong>Follow caregiver advice</strong></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </section>
+
+                    <section id="analysis-page" class="dashboard-page hidden">
+                        <section id="analysis-section" class="panel-grid">
+                            <div class="card">
+                                <div class="card-header-flex">
+                                    <h3>Real-Time Analysis</h3>
+                                    <span id="analysis-risk-badge" class="status-badge status-normal">Normal</span>
+                                </div>
+                                <div class="analysis-grid">
+                                    <div class="analysis-metric">
+                                        <span>Average Heart Rate</span>
+                                        <strong id="analysis-avg-heart-rate">-</strong>
+                                    </div>
+                                    <div class="analysis-metric">
+                                        <span>Average Oxygen</span>
+                                        <strong id="analysis-avg-oxygen">-</strong>
+                                    </div>
+                                    <div class="analysis-metric">
+                                        <span>Average BP</span>
+                                        <strong id="analysis-avg-bp">-</strong>
+                                    </div>
+                                    <div class="analysis-metric">
+                                        <span>Samples</span>
+                                        <strong id="analysis-total-samples">0</strong>
+                                    </div>
+                                </div>
+                                <div class="analysis-notes">
+                                    <p id="analysis-heart-trend">Heart rate trend unavailable</p>
+                                    <p id="analysis-oxygen-trend">Oxygen trend unavailable</p>
+                                    <p id="analysis-bp-trend">Systolic BP trend unavailable</p>
+                                    <p id="analysis-recommendation">Vitals are stable. Keep monitoring in real time.</p>
+                                </div>
+                            </div>
+                        </section>
+                    </section>
+
+                    <section id="management-page" class="dashboard-page hidden">
+                        <section class="panel-grid panel-grid-wide">
+                            <div class="card">
+                                <h3>Create Parent Account</h3>
+                                <form id="create-parent-form">
+                                    <div class="form-group">
+                                        <label>Parent Name</label>
+                                        <input type="text" id="parent-name" required placeholder="Enter parent name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Parent Email</label>
+                                        <input type="email" id="parent-email" required placeholder="parent@example.com">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Password</label>
+                                        <input type="password" id="parent-password" required placeholder="Create a password">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block">Create Parent</button>
+                                    <div id="parent-create-status" class="status-message"></div>
+                                </form>
+                            </div>
+
+                            <div class="card">
+                                <h3>Create Child Account</h3>
+                                <form id="create-child-form">
+                                    <div class="form-group">
+                                        <label>Child Name</label>
+                                        <input type="text" id="child-name" required placeholder="Enter child name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Child Email</label>
+                                        <input type="email" id="child-email" required placeholder="child@example.com">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Password</label>
+                                        <input type="password" id="child-password" required placeholder="Create a password">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block">Create Child</button>
+                                    <div id="child-create-status" class="status-message"></div>
+                                </form>
+                            </div>
+
+                            <div class="card">
+                                <h3>Assign Parent to Child</h3>
+                                <form id="assign-form">
+                                    <div class="form-group">
+                                        <label>Parent</label>
+                                        <select id="assign-parent" required></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Child</label>
+                                        <select id="assign-child" required></select>
+                                    </div>
+                                    <button type="submit" class="btn btn-outline btn-block">Save Assignment</button>
+                                    <div id="assign-status" class="status-message"></div>
+                                </form>
+                            </div>
+                        </section>
+
+                        <section class="panel-grid">
+                            <div class="card">
+                                <h3>Add Child Health Data</h3>
+                                <p class="section-text">Choose a child, submit vitals, and the Health History page will update with the latest records.</p>
+                                <form id="add-data-form">
+                                    <div class="form-group">
+                                        <label>Child</label>
+                                        <select id="data-child" required></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Heart Rate (bpm)</label>
+                                        <input type="number" id="data-hr" required placeholder="Ex: 75">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Oxygen Level (%)</label>
+                                        <input type="number" id="data-ox" required placeholder="Ex: 98">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Blood Pressure (SYS/DIA)</label>
+                                        <input type="text" id="data-bp" required placeholder="Ex: 120/80">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block">Submit Data</button>
+                                    <div id="add-data-status" class="status-message"></div>
+                                </form>
+                            </div>
+                        </section>
+                    </section>
+
+                    <section id="profile-page" class="dashboard-page hidden">
+                        <section class="panel-grid">
+                            <div class="card">
+                                <div class="card-header-flex">
+                                    <h3>Profile Details</h3>
+                                    <button type="button" id="profile-edit-toggle-btn" class="btn btn-outline btn-sm hidden">Edit</button>
+                                </div>
+                                <div id="profile-page-content" class="profile-card"></div>
+                                <form id="profile-edit-form" class="hidden">
+                                    <div class="form-group">
+                                        <label>Name</label>
+                                        <input type="text" id="profile-name" required placeholder="Enter your name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Email</label>
+                                        <input type="email" id="profile-email" required placeholder="Enter your email">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>New Password</label>
+                                        <input type="password" id="profile-password" minlength="6" placeholder="Leave blank to keep current password">
+                                    </div>
+                                    <div class="profile-form-actions">
+                                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                                        <button type="button" id="profile-cancel-btn" class="btn btn-outline">Cancel</button>
+                                    </div>
+                                    <div id="profile-edit-status" class="status-message"></div>
+                                </form>
+                            </div>
+                        </section>
+                    </section>
+
+                    <section id="history-page" class="dashboard-page hidden">
+                        <section class="card">
+                            <div class="card-header-flex">
+                                <h3 id="health-history-title">Health History</h3>
+                                <button id="refresh-data-btn" class="btn btn-outline btn-sm">Refresh</button>
+                            </div>
+                            <div class="history-search-row">
+                                <div class="form-group history-search-group">
+                                    <label for="history-search-input">Search by patient name or patient ID</label>
+                                    <input type="text" id="history-search-input" placeholder="Search Health History by patient name or ID">
+                                </div>
+                            </div>
+                            <div id="refresh-data-status" class="status-message"></div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Entry</th>
+                                            <th>Time</th>
+                                            <th>Patient Name</th>
+                                            <th>Child ID</th>
+                                            <th>Heart Rate</th>
+                                            <th>Oxygen</th>
+                                            <th>BP</th>
+                                            <th>Status</th>
+                                            <th>Details</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="health-data-body">
+                                        <tr><td colspan="9" class="empty-state">No data available</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </section>
+
+                    <section id="alerts-page" class="dashboard-page hidden">
+                        <section class="card alerts-card">
+                            <h3 id="alerts-title">Critical Alerts</h3>
+                            <div id="alerts-list" class="data-list">
+                                <p class="empty-state">No recent alerts.</p>
+                            </div>
+                        </section>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
